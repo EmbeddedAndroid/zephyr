@@ -57,15 +57,12 @@ If more than one board is connected, select one by its ADB serial number with
 Debugging
 =========
 
-Debugging can be done with the usual ``west debug`` command after starting the
-debug server on the board. The following commands, run from an USB-connected
-computer, allow to debug the :zephyr:code-sample:`blinky` application on the
-Uno Q board:
+Debugging can be done with the usual ``west debug`` command. The board-specific
+OpenOCD bridge starts the debug server on the board over ``adb`` before
+connecting GDB:
 
 .. code-block:: console
 
-   adb forward tcp:3333 tcp:3333 && adb shell arduino-debug
-   # in a different shell
    west build -b arduino_uno_q samples/basic/blinky
    west debug -r openocd
 
