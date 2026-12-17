@@ -24,7 +24,8 @@ set(QEMU_SMP_FLAGS -smp cpus=${CONFIG_MP_MAX_NUM_CPUS})
 # guest load address via -device loader.
 #
 # The Hexagon LLVM cross-toolchain (clang+llvm-*-cross-hexagon-*) ships its
-# own hexagon_loadlinux_v* firmware under <toolchain>/share/qemu/.
+# own hexagon_loadlinux_v* firmware under <toolchain>/share/qemu/. Pass it
+# explicitly: QEMU from the 23.x toolchains no longer loads it by default.
 if(DEFINED ENV{HEXAGON_H2_LOADLINUX})
   set(HEXAGON_H2_LOADLINUX $ENV{HEXAGON_H2_LOADLINUX})
 endif()
@@ -35,9 +36,17 @@ if(HEXAGON_H2_LOADLINUX)
   if(NOT EXISTS "${HEXAGON_H2_LOADLINUX}")
     message(WARNING
       "HEXAGON_H2_LOADLINUX set but not found at: ${HEXAGON_H2_LOADLINUX}\n"
-      "Falling back to QEMU's bundled H2 loadlinux firmware."
+      "Falling back to the loadlinux image shipped with the toolchain."
     )
-    unset(HEXAGON_H2_LOADLINUX)
+    set(HEXAGON_H2_LOADLINUX "")
+  endif()
+endif()
+
+if(NOT HEXAGON_H2_LOADLINUX AND TOOLCHAIN_HOME)
+  get_filename_component(toolchain_loadlinux
+    "${TOOLCHAIN_HOME}/../share/qemu/hexagon_loadlinux_v73" ABSOLUTE)
+  if(EXISTS "${toolchain_loadlinux}")
+    set(HEXAGON_H2_LOADLINUX "${toolchain_loadlinux}")
   endif()
 endif()
 

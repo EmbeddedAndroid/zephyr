@@ -170,9 +170,7 @@ Zephyr must run as a guest under the Hexagon VM (H2) hypervisor. The
 ``loadlinux`` binary from the hypervisor repository is used as the QEMU
 ``-bios`` argument; it then loads and boots the Zephyr ELF.
 
-Clone the hypervisor repository and check out the required tag. Cloning
-it directly into ``$ZEPHYR_BASE`` lets the Zephyr build system find
-``loadlinux`` automatically:
+Clone the hypervisor repository and check out the required tag:
 
 .. code-block:: console
 
@@ -202,11 +200,11 @@ the correct paths before invoking make:
    $ make -C linux USE_PKW=0 ARCHV=$ARCHV NO_LOAD=1 \
          NULL_ANGEL_TRAP=1 LINUX_LINK_ADDR=0xa0000000 loadlinux
 
-The resulting ``linux/loadlinux`` is passed to QEMU via the ``-bios`` flag.
-The Zephyr build system looks for it at
-``$ZEPHYR_BASE/hexagon-hypervisor/linux/loadlinux`` by default. You can
-override this path by setting the ``HEXAGON_H2_LOADLINUX`` environment
-variable or passing ``-DHEXAGON_H2_LOADLINUX=<path>`` to CMake.
+The resulting ``linux/loadlinux`` is passed to QEMU via the ``-bios`` flag
+when the ``HEXAGON_H2_LOADLINUX`` environment variable or
+``-DHEXAGON_H2_LOADLINUX=<path>`` names it. Without either, the build system
+passes ``share/qemu/hexagon_loadlinux_v73`` from the toolchain installed in
+Step 1, so Steps 3 and 4 are only needed for a custom hypervisor build.
 
 Step 5: Set Up the Zephyr Environment
 ======================================
@@ -261,7 +259,8 @@ runtime loading by the hypervisor.
 Running
 =======
 
-If ``loadlinux`` is present at the default path, you can run with:
+With the toolchain's ``loadlinux`` or ``HEXAGON_H2_LOADLINUX`` set, you can
+run with:
 
 .. code-block:: console
 
@@ -278,7 +277,7 @@ boot loader explicitly:
        -device loader,file=build/zephyr/zephyr.elf
 
 Replace ``path/to/hexagon-hypervisor/linux/loadlinux`` with the actual path
-to the ``loadlinux`` binary obtained in Step 3.
+to the ``loadlinux`` binary built in Step 4.
 
 Exit QEMU by pressing :kbd:`CTRL+A` :kbd:`x`.
 
