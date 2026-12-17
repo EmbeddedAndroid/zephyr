@@ -13,6 +13,20 @@ Qualcomm Hexagon LLVM Toolchain
    ``~BIT(n)``.  The fix landed
    in `#205489 <https://github.com/llvm/llvm-project/pull/205489>`_.
 
+#. Install the host libraries the toolchain and its bundled
+   ``qemu-system-hexagon`` link against. On Ubuntu 24.04:
+
+   .. code-block:: bash
+
+      sudo apt install libc++1 libc++abi1 libunwind-18 libpixman-1-0 \
+           libglib2.0-0t64 libslirp0 libfdt1 libfuse3-3 libiscsi7 libaio1t64 \
+           liburing2 libcurl3t64-gnutls libasound2t64 libpulse0 \
+           libjack-jackd2-0 libsndio7.0
+      sudo ln -s libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1
+
+   ``clang`` fails with ``libc++.so.1: cannot open shared object file``
+   without the first three.
+
 #. Set :envvar:`ZEPHYR_TOOLCHAIN_VARIANT` to ``hexagon`` and
    :envvar:`HEXAGON_TOOLCHAIN_PATH` to that directory:
 
