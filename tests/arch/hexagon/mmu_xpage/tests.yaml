@@ -1,0 +1,12 @@
+tests:
+  arch.hexagon.mmu.cross_page_packet:
+    arch_allow: hexagon
+    filter: CONFIG_CPU_HAS_MMU
+    integration_platforms:
+      - qemu_hexagon/qemu_hexagon_virt
+    # qemu-system-hexagon before QEMU 11.2.0 (upstream change f8cb32336e)
+    # loops on this packet: only build it until the CI image has a newer one.
+    build_only: true
+    timeout: 30
+    tags:
+      - mmu
