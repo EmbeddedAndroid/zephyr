@@ -19,6 +19,12 @@ static struct _timeout slice_timeouts[CONFIG_MP_MAX_NUM_CPUS];
 /* Timeouts can expire on another CPU, so each CPU's flag must be atomic. */
 static atomic_t slice_expired[CONFIG_MP_MAX_NUM_CPUS];
 
+/* z_time_slice left the rearm to the next context switch on this CPU,
+ * which on SMP can still keep the current thread. Only read and written
+ * for _current_cpu with the scheduler spinlock held.
+ */
+static bool slice_rearm_pending[CONFIG_MP_MAX_NUM_CPUS];
+
 #ifdef CONFIG_SWAP_NONATOMIC
 /* If z_swap() isn't atomic, then it's possible for a timer interrupt
  * to try to timeslice away _current after it has already pended
@@ -98,11 +104,19 @@ static void slice_reset(int slice_size)
 		(void)z_add_timeout(&slice_timeouts[cpu], slice_timeout, K_TICKS(delay));
 	}
 	(void)atomic_clear(&slice_expired[cpu]);
+	slice_rearm_pending[cpu] = false;
 }
 
 void z_time_slice_reset(struct k_thread *thread)
 {
 	slice_reset(z_time_slice_size(thread));
+}
+
+void z_time_slice_kept(struct k_thread *curr)
+{
+	if (slice_rearm_pending[_current_cpu->id]) {
+		z_time_slice_reset(curr);
+	}
 }
 
 static ALWAYS_INLINE bool thread_defines_time_slice_size(struct k_thread *thread)
@@ -205,6 +219,8 @@ void z_time_slice(void)
 			 */
 			if (z_sched_slice_keeps_current(curr)) {
 				slice_reset(slice_size);
+			} else {
+				slice_rearm_pending[_current_cpu->id] = true;
 			}
 		}
 	}

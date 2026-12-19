@@ -199,6 +199,9 @@ void *z_get_next_switch_handle(void *interrupted)
 			if (IS_ENABLED(CONFIG_SCHED_THREAD_USAGE)) {
 				z_sched_usage_resume();
 			}
+#ifdef CONFIG_TIMESLICING
+			z_time_slice_kept(old_thread);
+#endif /* CONFIG_TIMESLICING */
 		}
 		old_thread->switch_handle = interrupted;
 		ret = new_thread->switch_handle;
