@@ -1,0 +1,126 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+"""Connect the UNO Q ADSP rings to a local shell PTY."""
+
+import argparse
+import contextlib
+import fcntl
+import os
+import re
+import select
+import signal
+import tty
+from pathlib import Path
+
+SIZE = 1024
+RX = 128
+TAIL = 128
+DATA = 256
+TX = RX + DATA + SIZE + 128
+
+
+def read_bytes(page, start, count):
+    # The Arm mapping is Device memory. A slice may issue unaligned loads.
+    return bytes(page[i] for i in range(start, start + count))
+
+
+def transfer(page, conn):
+    with memoryview(page).cast("I") as indices:
+        pump(page, indices, conn if isinstance(conn, int) else conn.fileno())
+
+
+def pump(page, indices, conn):
+    hangup = select.poll()
+    hangup.register(conn, select.POLLRDHUP | select.POLLHUP)
+    while True:
+        head = indices[TX // 4]
+        tail = indices[TX // 4 + TAIL // 4]
+        used = (head - tail) & 0xFFFFFFFF
+        if used > SIZE:
+            raise ValueError("invalid transmit indices")
+        more = False
+        if used:
+            pos = tail % SIZE
+            n = min(used, SIZE - pos)
+            try:
+                n = os.write(conn, read_bytes(page, TX + DATA + pos, n))
+                indices[TX // 4 + TAIL // 4] = (tail + n) & 0xFFFFFFFF
+                more = 0 < n < used
+            except BlockingIOError:
+                pass
+        head = indices[RX // 4]
+        tail = indices[RX // 4 + TAIL // 4]
+        used = (head - tail) & 0xFFFFFFFF
+        if used > SIZE:
+            raise ValueError("invalid receive indices")
+        if used == SIZE:
+            if hangup.poll(0 if more else 10):
+                return
+        elif select.select([conn], [], [], 0 if more else 0.01)[0]:
+            pos = head % SIZE
+            try:
+                data = os.read(conn, min(SIZE - used, SIZE - pos))
+            except BlockingIOError:
+                continue
+            if not data:
+                return
+            for i, byte in enumerate(data):
+                page[RX + DATA + pos + i] = byte
+            indices[RX // 4] = (head + len(data)) & 0xFFFFFFFF
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("build_id")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,62}", args.build_id):
+        parser.error("invalid build identifier")
+    board = Path("/proc/device-tree/compatible").read_bytes().split(b"\0")
+    if b"arduino,imola" not in board:
+        raise SystemExit("expected Arduino UNO Q")
+    from uno_q_smem import channel, console, mapping
+
+    expected = args.build_id.encode()
+    with open("/run/uno-q-adsp.lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with (
+            open("/dev/mem", "r+b", buffering=0) as memory,
+            mapping(memory, writable=True) as smem,
+        ):
+            pos = channel(smem, args.build_id)
+            if pos is None:
+                raise SystemExit("boot fingerprint mismatch")
+            print(console(smem, pos), flush=True)
+            with memoryview(smem)[pos + 1024 : pos + 4096] as page:
+                signal.signal(signal.SIGTERM, signal.default_int_handler)
+                relay(page, expected)
+
+
+def check_ring(page, expected, magic):
+    if read_bytes(page, 0, 4) != magic or read_bytes(page, 4, 64).split(b"\0")[0] != expected:
+        raise SystemExit("ring fingerprint mismatch")
+
+
+def relay(page, expected, link=Path("/dev/ttyADSP0")):
+    check_ring(page, expected, b"PTH1")
+    master, slave = os.openpty()
+    try:
+        os.set_blocking(master, False)
+        tty.setraw(slave)
+        os.fchmod(slave, 0o600)
+        target = os.ttyname(slave)
+        link.symlink_to(target)
+        try:
+            print(link, flush=True)
+            transfer(page, master)
+        finally:
+            if link.is_symlink() and os.readlink(link) == target:
+                link.unlink()
+    finally:
+        os.close(master)
+        os.close(slave)
+
+
+if __name__ == "__main__":
+    with contextlib.suppress(KeyboardInterrupt):
+        main()
