@@ -253,6 +253,39 @@ does not establish audio recovery. Do not stop the guest to attempt
 a live switch on this kernel. The board can reset during stop,
 before Linux can start the stock image.
 
+Attach a shell
+==============
+
+To run :zephyr:code-sample:`uno-q-adsp`, start from stock firmware.
+Repeat the build and load steps with a new identifier, replacing
+``zephyr/samples/hello_world`` with ``zephyr/samples/boards/arduino/uno_q``.
+Copy the relay and the SMEM helper and leave the relay running.
+
+.. code-block:: bash
+
+   relay=$(adb shell mktemp -d)
+   adb push "$SUPPORT/uno_q_smem.py" zephyr/samples/boards/arduino/uno_q/adsp-shell "$relay/"
+   adb shell -t sudo python3 "$relay/adsp-shell" "$BUILD_ID"
+
+From another terminal on the computer, attach with a serial terminal
+such as picocom. Press Enter and try ``kernel version`` and ``help``.
+
+.. code-block:: console
+
+   adb shell -t sudo picocom /dev/ttyADSP0
+
+The root-only pseudo-terminal uses no physical UART. It leaves
+``ttyHS1`` available to Arduino Bridge. The relay checks the log and ring
+identifiers and the ring type, copies payloads byte by byte to avoid unaligned
+Device memory accesses and uses aligned 32-bit indices. The guest
+polls for input every 20 ms. It drops output when the 1024-byte ring
+fills, so a disconnected terminal cannot stall the guest.
+
+Exit the terminal, then press Ctrl+C in the relay to remove its link.
+After an unclean exit inspect any existing link before restarting.
+Only use the relay on a trusted development board. It needs writable
+access to ``/dev/mem`` and provides a privileged Zephyr shell.
+
 Full system recovery
 ====================
 
