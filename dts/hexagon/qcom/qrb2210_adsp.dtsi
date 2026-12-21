@@ -1,0 +1,105 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <mem.h>
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu0: cpu@0 {
+			compatible = "qcom,hexagon-v66";
+			reg = <0>;
+			device_type = "cpu";
+			clock-frequency = <19200000>;
+		};
+	};
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,flash = &sram0;
+	};
+
+	reserved-memory {
+		ranges;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		smem_region: memory@46000000 {
+			reg = <0x46000000 DT_SIZE_M(2)>;
+		};
+
+		adsp_shared: memory@53400000 {
+			reg = <0x53400000 DT_SIZE_K(4)>;
+		};
+	};
+
+	smem: smem {
+		compatible = "qcom,smem";
+		memory-region = <&smem_region>;
+		hwlocks = <&tcsr 3>;
+	};
+
+	smp2p: smp2p {
+		compatible = "qcom,smp2p";
+		mboxes = <&lpass_ipc 6>;
+		mbox-names = "tx";
+		qcom,smem-provider = <&smem>;
+		qcom,smem = <429 443>;
+		qcom,local-pid = <2>;
+		qcom,remote-pid = <0>;
+	};
+
+	soc {
+		ranges;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		interrupt-parent = <&intc>;
+
+		intc: interrupt-controller {
+			compatible = "qcom,hvm-pic";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+			#address-cells = <1>;
+		};
+
+		tcsr: hwspinlock@340000 {
+			compatible = "qcom,tcsr-mutex";
+			reg = <0x00340000 DT_SIZE_K(128)>;
+			num-locks = <32>;
+			#hwlock-cells = <1>;
+			qcom,owner-id = <3>;
+		};
+
+		qdsp6ss: syscon@a400000 {
+			compatible = "syscon";
+			reg = <0x0a400000 DT_SIZE_M(1)>;
+			ranges;
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			lpass_ipc: mailbox@a488000 {
+				compatible = "qcom,lpass-ipc";
+				reg = <0x0a488000 0x4>;
+				#mbox-cells = <1>;
+			};
+		};
+
+		ssc: syscon@ac00000 {
+			compatible = "syscon";
+			reg = <0x0ac00000 DT_SIZE_M(1)>;
+		};
+	};
+
+	sram0: memory@52000000 {
+		compatible = "mmio-sram";
+		reg = <0x52000000 DT_SIZE_M(16)>;
+		device_type = "memory";
+	};
+};

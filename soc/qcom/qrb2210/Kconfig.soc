@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_QRB2210_ADSP
+	bool
+
+config SOC
+	default "qrb2210" if SOC_QRB2210_ADSP

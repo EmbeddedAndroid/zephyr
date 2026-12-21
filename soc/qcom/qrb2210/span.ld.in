@@ -1,0 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* Cover adsp_shared and leave 8 KiB below 0x53600000 for the qtestsign hash segment. */
+SECTIONS {
+	.fp @shared_addr@ : { *(.fp) }
+	.span (NOLOAD) : { . = 0x535fe000; }
+}

@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+
+config QCOM_SMEM
+	bool "Qualcomm shared memory"
+	default y
+	depends on DT_HAS_QCOM_SMEM_ENABLED && !BIG_ENDIAN
+	select HWSPINLOCK
+	help
+	  Access uncached items in existing private SMEM partitions.
+
+config QCOM_SMP2P
+	bool "Qualcomm shared memory point-to-point state"
+	default y
+	depends on DT_HAS_QCOM_SMP2P_ENABLED && QCOM_SMEM
+	select MBOX
+	help
+	  Poll named state words on links without a receive interrupt.
+	  Signal updates through a transmit mailbox.
