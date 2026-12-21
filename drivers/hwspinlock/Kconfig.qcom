@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+
+config HWSPINLOCK_QCOM_TCSR
+	bool "Qualcomm TCSR hardware spinlock"
+	default y
+	depends on DT_HAS_QCOM_TCSR_MUTEX_ENABLED
+	help
+	  Enable the mutex bank in the Qualcomm Top Control and Status Registers.
