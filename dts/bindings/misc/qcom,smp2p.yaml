@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Qualcomm SMP2P link using preallocated entries and a transmit mailbox.
+
+compatible: "qcom,smp2p"
+
+include: base.yaml
+
+properties:
+  qcom,smem-provider:
+    type: phandle
+    required: true
+    description: SMEM partition provider
+
+  qcom,smem:
+    type: array
+    required: true
+    description: Inbound and outbound SMEM item numbers, in that order
+
+  qcom,local-pid:
+    type: int
+    required: true
+    description: Local processor ID
+
+  qcom,remote-pid:
+    type: int
+    required: true
+    description: Peer processor ID
+
+  mboxes:
+    required: true
+
+  mbox-names:
+    required: true
+    const: ["tx"]
+
+examples:
+  - |
+    smp2p: smp2p {
+      compatible = "qcom,smp2p";
+      mboxes = <&lpass_ipc 6>;
+      mbox-names = "tx";
+      qcom,smem-provider = <&smem>;
+      qcom,smem = <429 443>;
+      qcom,local-pid = <2>;
+      qcom,remote-pid = <0>;
+    };

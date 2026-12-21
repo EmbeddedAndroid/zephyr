@@ -11,10 +11,26 @@
 };
 
 / {
+	smp2p: smp2p {
+		compatible = "qcom,smp2p";
+		mboxes = <&lpass 6>;
+		mbox-names = "tx";
+		qcom,smem-provider = <&smem>;
+		qcom,smem = <10 11>;
+		qcom,local-pid = <2>;
+		qcom,remote-pid = <0>;
+	};
+
 	smem: smem {
 		compatible = "qcom,smem";
 		memory-region = <&pool>;
 		hwlocks = <&tcsr 0>;
+	};
+
+	lpass: mailbox@2000b000 {
+		compatible = "qcom,lpass-ipc";
+		reg = <0x2000b000 4>;
+		#mbox-cells = <1>;
 	};
 
 	tcsr: hwspinlock@2000c000 {
