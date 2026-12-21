@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+
+description: Qualcomm shared memory partitions
+
+compatible: "qcom,smem"
+
+include: base.yaml
+
+properties:
+  memory-region:
+    type: phandle
+    required: true
+    description: Shared region mapped uncached by the platform
+
+  hwlocks:
+    required: true
+
+examples:
+  - |
+    smem: smem {
+      compatible = "qcom,smem";
+      memory-region = <&smem_region>;
+      hwlocks = <&tcsr 3>;
+    };
