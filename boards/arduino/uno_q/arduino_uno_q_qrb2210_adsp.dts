@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/dts-v1/;
+#include <qcom/qrb2210_adsp.dtsi>
+
+/ {
+	compatible = "arduino,imola", "qcom,qrb2210";
+	model = "Arduino UNO Q ADSP";
+};
