@@ -4,6 +4,8 @@
  */
 
 #include <qcom_smem.h>
+#include <qcom_smp2p.h>
+#include <zephyr/sys/sys_io.h>
 #include <zephyr/ztest.h>
 
 static const struct device *const smem = DEVICE_DT_GET(DT_NODELABEL(smem));
@@ -53,6 +55,51 @@ ZTEST(qcom_ipc, test_partition)
 	init_partition();
 	pool[1024 + 8] = UINT32_MAX;
 	zassert_equal(qcom_smem_get(smem, 0, 2, 10, &data, &bytes), -ENODEV);
+}
+
+ZTEST(qcom_ipc, test_peer)
+{
+	const struct device *dev = DEVICE_DT_GET(DT_NODELABEL(smp2p));
+	volatile void *data;
+	volatile uint32_t *item;
+	uint32_t value;
+
+	zassert_true(device_is_ready(dev));
+	zassert_true(device_is_ready(smem));
+	init_partition();
+	zassert_equal(qcom_smp2p_read(dev, "abc", &value), -ENOENT);
+	zassert_ok(qcom_smem_alloc(smem, 2, 0, 10, 40, &data));
+	item = data;
+	item[0] = 0x504d5324;
+	item[1] = 1;
+	item[2] = 2 << 16;
+	item[3] = BIT(16) | 1;
+	item[5] = 0x636261;
+	item[9] = 7;
+	zassert_equal(qcom_smp2p_read(dev, "ab", &value), -ENOENT);
+	zassert_ok(qcom_smp2p_read(dev, "abc", &value));
+	zassert_equal(value, 7);
+	zassert_equal(qcom_smp2p_read(dev, "abc", NULL), -EINVAL);
+	pool[1024] = 0;
+	zassert_ok(qcom_smp2p_read(dev, "abc", &value));
+	pool[1024] = 0x434f5424;
+	item[3]++;
+	zassert_equal(qcom_smp2p_read(dev, "abc", &value), -EINVAL);
+	item[3]--;
+	item[1]++;
+	zassert_ok(qcom_smp2p_read(dev, "abc", &value));
+	item[1]++;
+	zassert_equal(qcom_smp2p_read(dev, "abc", &value), -EINVAL);
+	item[1] = 1;
+	item[2] = 2;
+	zassert_equal(qcom_smp2p_read(dev, "abc", &value), -EINVAL);
+	zassert_ok(qcom_smem_alloc(smem, 2, 0, 11, 40, &data));
+	memcpy((void *)data, (const void *)item, 40);
+	item = data;
+	sys_write32(0, DT_REG_ADDR(DT_NODELABEL(lpass)));
+	zassert_ok(qcom_smp2p_update(dev, "abc", BIT(1), 0));
+	zassert_equal(item[9], 5);
+	zassert_equal(sys_read32(DT_REG_ADDR(DT_NODELABEL(lpass))), BIT(6));
 }
 
 ZTEST_SUITE(qcom_ipc, NULL, NULL, NULL, NULL, NULL);
