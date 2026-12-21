@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+
+description: Qualcomm LPASS transmit doorbell with one bit per channel
+
+compatible: "qcom,lpass-ipc"
+
+include: [base.yaml, mailbox-controller.yaml]
+
+properties:
+  reg:
+    required: true
+
+  "#mbox-cells":
+    const: 1
+
+mbox-cells:
+  - channel
+
+examples:
+  - |
+    lpass_ipc: mailbox@a488000 {
+      compatible = "qcom,lpass-ipc";
+      reg = <0x0a488000 0x4>;
+      #mbox-cells = <1>;
+    };
