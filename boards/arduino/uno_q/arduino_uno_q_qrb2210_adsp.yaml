@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+identifier: arduino_uno_q/qrb2210/adsp
+name: Arduino UNO Q ADSP
+type: mcu
+arch: hexagon
+toolchain:
+  - hexagon
+env:
+  - HEXAGON_TOOLCHAIN_PATH
+ram: 16384
+vendor: arduino

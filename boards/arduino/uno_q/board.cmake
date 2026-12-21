@@ -1,4 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
+if(CONFIG_SOC_QRB2210_ADSP)
+  board_set_flasher_ifnset(misc-flasher)
+  board_finalize_runner_args(misc-flasher "${BOARD_DIR}/support/load.py")
+  return()
+endif()
 
 board_runner_args(stm32cubeprogrammer "--erase" "--port=swd" "--reset-mode=hw")
 

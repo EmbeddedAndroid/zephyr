@@ -76,6 +76,10 @@ Kernel
 Boards
 ******
 
+* The UNO Q STM32 target is now ``arduino_uno_q/stm32u585xx``. The deprecated
+  name ``arduino_uno_q`` still selects it. Use ``arduino_uno_q/qrb2210/adsp``
+  to build for the DSP.
+
 * RW610 and RW612 SoCs using the default ``clock_init()`` now apply SVC
   voltage settings on cold boot and PM3 recovery. Applications or board code
   that configure custom BUCK levels must account for the SVC configuration

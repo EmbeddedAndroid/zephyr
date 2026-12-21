@@ -570,6 +570,8 @@ Other notable changes
 
 * Boards
 
+  * The :zephyr:board:`arduino_uno_q` can run a Hexagon guest under H2 on the QRB2210 ADSP.
+
   * :zephyr:board:`STM32L496G-DISCO <stm32l496g_disco>` supports the 1.54 inch 240x240 ST7789V TFT
     display, connected over the FMC parallel interface, and its capacitive touch panel. The display
     accepts RGB565 pixels only; other pixel formats are not supported on this interface yet.

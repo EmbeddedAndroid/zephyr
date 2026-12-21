@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+CONFIG_COMPILER_RT_RTLIB=y
+CONFIG_BUILD_OUTPUT_BIN=y
+CONFIG_PRINTK=y
+CONFIG_CONSOLE=y
+CONFIG_SERIAL=n
+CONFIG_UART_CONSOLE=n
+CONFIG_HEXAGON_TIMER=y
+# The toolchain's prebuilt picolibc and compiler-rt start at v68; the
+# minimal libc is built from source with -mv66.
+CONFIG_MINIMAL_LIBC=y
