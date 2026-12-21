@@ -10,10 +10,10 @@ the image to that processor with ``adb push`` and runs OpenOCD there with
 """
 
 import argparse
-import posixpath
 import shlex
-import subprocess
+from pathlib import PurePosixPath
 
+from adb_transport import adb_command, run_with_file
 from runners.core import RunnerCaps, RunnerConfig, ZephyrBinaryRunner
 
 DEFAULT_ADB = 'adb'
@@ -117,17 +117,11 @@ class AdbOpenOcdBinaryRunner(ZephyrBinaryRunner):
             verify=args.verify,
         )
 
-    def _adb(self, *args: str) -> list[str]:
-        cmd = [self.adb]
-        if self.dev_id:
-            cmd += ['-s', self.dev_id]
-        return cmd + list(args)
-
     def do_run(self, command, **kwargs):
         self.require(self.adb)
         self.ensure_output('elf')
 
-        remote_elf = posixpath.join(self.remote_dir, 'zephyr.elf')
+        remote_elf = PurePosixPath(self.remote_dir) / 'zephyr.elf'
 
         openocd_cmd = [self.openocd]
         for path in self.search:
@@ -151,15 +145,9 @@ class AdbOpenOcdBinaryRunner(ZephyrBinaryRunner):
             openocd_cmd += ['-c', cmd]
         openocd_cmd += ['-c', 'shutdown']
 
-        self.check_call(self._adb('shell', 'mkdir', '-p', shlex.quote(self.remote_dir)))
-        self.check_call(self._adb('push', self.cfg.elf_file, remote_elf))
-        try:
-            # adb recommends double quoting to prevent a multi-word command's
-            # quotes from getting swallowed by the shell. See:
-            # https://developer.android.com/tools/adb#shellcommands
-            self.check_call(self._adb('shell', shlex.join(openocd_cmd)))
-        finally:
-            try:
-                self.check_call(self._adb('shell', 'rm', '-f', shlex.quote(remote_elf)))
-            except subprocess.CalledProcessError as e:
-                self.logger.warning(f'failed to remove {remote_elf} on device: {e}')
+        self.check_call(
+            adb_command(self.adb, self.dev_id, 'shell', 'mkdir', '-p', shlex.quote(self.remote_dir))
+        )
+        run_with_file(
+            self.check_call, self.adb, self.dev_id, self.cfg.elf_file, remote_elf, openocd_cmd
+        )
