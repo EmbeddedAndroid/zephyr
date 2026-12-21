@@ -3641,6 +3641,8 @@ Hexagon arch:
     - soc/qcom/include/
     - dts/bindings/misc/qcom,smem.yaml
     - dts/bindings/misc/qcom,smp2p.yaml
+    - soc/qcom/qrb2210/
+    - dts/hexagon/qcom/
     - include/zephyr/arch/hexagon/
     - boards/qemu/hexagon/
 
