@@ -2300,6 +2300,7 @@ Documentation Infrastructure:
     - include/zephyr/drivers/hwspinlock.h
     - doc/hardware/peripherals/hwspinlock.rst
     - samples/drivers/hwspinlock/
+    - tests/drivers/hwspinlock/
   labels:
     - "area: Hardware Spinlock"
   tests:
