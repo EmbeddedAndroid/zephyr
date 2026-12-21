@@ -4,3 +4,4 @@ board:
   vendor: arduino
   socs:
     - name: stm32u585xx
+    - name: qrb2210
