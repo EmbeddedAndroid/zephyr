@@ -502,6 +502,7 @@ Arduino Platforms:
     - boards/shields/arduino_*/
     - drivers/*/*modulino*
     - dts/vendor/arduino/
+    - samples/boards/arduino/
   labels:
     - "platform: Arduino"
 
