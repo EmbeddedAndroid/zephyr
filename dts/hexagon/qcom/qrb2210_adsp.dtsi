@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+#include <mem.h>
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu0: cpu@0 {
+			compatible = "qcom,hexagon-v66";
+			reg = <0>;
+			device_type = "cpu";
+			clock-frequency = <19200000>;
+		};
+	};
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,flash = &sram0;
+	};
+
+	soc {
+		ranges;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		interrupt-parent = <&intc>;
+
+		intc: interrupt-controller {
+			compatible = "qcom,hvm-pic";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+			#address-cells = <1>;
+		};
+	};
+
+	sram0: memory@52000000 {
+		compatible = "mmio-sram";
+		reg = <0x52000000 DT_SIZE_M(16)>;
+		device_type = "memory";
+	};
+};

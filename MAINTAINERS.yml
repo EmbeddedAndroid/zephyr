@@ -3635,6 +3635,9 @@ Hexagon arch:
     - drivers/*/hexagon_*.c
     - drivers/*/hexagon_*.h
     - soc/qemu/hexagon/
+    - soc/qcom/qrb2210/
+    - dts/hexagon/qcom/
+    - dts/bindings/cpu/qcom,hexagon-v66.yaml
     - include/zephyr/arch/hexagon/
     - boards/qemu/hexagon/
 

@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_QRB2210_ADSP
+	select HEXAGON
+	select GEN_ISR_TABLES
+	select HAS_PM
+
+config QRB2210_ADSP_BUILD_ID
+	string "ADSP firmware build identifier"
+	depends on SOC_QRB2210_ADSP
+	default "unversioned"
+	help
+	  Linux reads this identifier from the shared log to confirm
+	  remoteproc loaded the expected image.
+
+config QRB2210_ADSP_SHELL
+	bool "Shell over ADSP shared memory"
+	depends on SOC_QRB2210_ADSP && SHELL && MULTITHREADING && SYS_CLOCK_EXISTS
+	help
+	  Use the development rings for a polled console and shell.
+	  Output is dropped if the host falls behind or is disconnected.
