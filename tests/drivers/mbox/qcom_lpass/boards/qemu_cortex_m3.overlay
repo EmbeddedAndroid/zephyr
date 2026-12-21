@@ -1,0 +1,18 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <mem.h>
+
+&sram0 {
+	reg = <0x20000000 DT_SIZE_K(44)>;
+};
+
+/ {
+	lpass: mailbox@2000b000 {
+		compatible = "qcom,lpass-ipc";
+		reg = <0x2000b000 4>;
+		#mbox-cells = <1>;
+	};
+};
