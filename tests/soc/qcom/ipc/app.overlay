@@ -1,0 +1,31 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <mem.h>
+
+/* Back the device registers and shared memory with the last 20 KiB of SRAM. */
+&sram0 {
+	reg = <0x20000000 DT_SIZE_K(44)>;
+};
+
+/ {
+	smem: smem {
+		compatible = "qcom,smem";
+		memory-region = <&pool>;
+		hwlocks = <&tcsr 0>;
+	};
+
+	tcsr: hwspinlock@2000c000 {
+		compatible = "qcom,tcsr-mutex";
+		reg = <0x2000c000 DT_SIZE_K(8)>;
+		#hwlock-cells = <1>;
+		num-locks = <2>;
+		qcom,owner-id = <7>;
+	};
+
+	pool: memory@2000e000 {
+		reg = <0x2000e000 DT_SIZE_K(8)>;
+	};
+};
