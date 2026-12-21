@@ -1,0 +1,16 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <mem.h>
+
+/ {
+	tcsr: hwspinlock@2000c000 {
+		compatible = "qcom,tcsr-mutex";
+		reg = <0 0x2000c000 0 DT_SIZE_K(8)>;
+		#hwlock-cells = <1>;
+		num-locks = <2>;
+		qcom,owner-id = <7>;
+	};
+};

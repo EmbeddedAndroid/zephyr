@@ -2300,10 +2300,12 @@ Documentation Infrastructure:
     - include/zephyr/drivers/hwspinlock.h
     - doc/hardware/peripherals/hwspinlock.rst
     - samples/drivers/hwspinlock/
+    - tests/drivers/hwspinlock/
   labels:
     - "area: Hardware Spinlock"
   tests:
     - sample.drivers.hwspinlock
+    - drivers.hwspinlock
 
 "Drivers: I2C":
   status: maintained
