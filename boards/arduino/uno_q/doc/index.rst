@@ -179,3 +179,9 @@ the ADSP.
 Check for ``Zephyr running`` followed by the exact build identifier.
 If ADB disconnects or the identifier is missing, reboot before retrying.
 Reboot Linux to restore stock audio. Leave the stock firmware file in place.
+
+Shell console
+=============
+
+For an interactive console, build :zephyr:code-sample:`uno-q-adsp`
+and follow the sample instructions to attach to ``/dev/ttyADSP0``.

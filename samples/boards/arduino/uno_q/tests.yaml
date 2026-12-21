@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+sample:
+  name: Arduino UNO Q ADSP shell
+common:
+  platform_allow:
+    - arduino_uno_q/qrb2210/adsp
+  integration_platforms:
+    - arduino_uno_q/qrb2210/adsp
+  build_only: true
+tests:
+  sample.boards.arduino.uno_q.adsp.shell: {}
