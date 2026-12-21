@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+
+description: Qualcomm Hexagon V66 DSP CPU
+
+compatible: "qcom,hexagon-v66"
+
+include: cpu.yaml
