@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+
+config MBOX_QCOM_LPASS
+	bool "Qualcomm LPASS IPC doorbell"
+	default y
+	depends on DT_HAS_QCOM_LPASS_IPC_ENABLED
+	help
+	  Signal another processor from the low power audio subsystem.
