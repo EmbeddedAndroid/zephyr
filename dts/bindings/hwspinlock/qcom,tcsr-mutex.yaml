@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: Apache-2.0
+
+description: Qualcomm TCSR mutex bank with one lock per 4 KiB page
+
+compatible: "qcom,tcsr-mutex"
+
+include: [base.yaml, hwspinlock-controller.yaml]
+
+properties:
+  reg:
+    required: true
+
+  "#hwlock-cells":
+    const: 1
+
+  qcom,owner-id:
+    type: int
+    required: true
+    description: Nonzero hardware owner token for the local processor
+
+hwlock-cells:
+  - id
+
+examples:
+  - |
+    tcsr: hwspinlock@340000 {
+      compatible = "qcom,tcsr-mutex";
+      reg = <0x00340000 0x20000>;
+      num-locks = <32>;
+      #hwlock-cells = <1>;
+      qcom,owner-id = <3>;
+    };
